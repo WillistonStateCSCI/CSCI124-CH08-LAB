@@ -1,0 +1,63 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: CH08PE22 Test 1
+      id: ch08pe22-test-1
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH08PE22 Test 1
+        setup-command: g++ CH08PE22.cpp -o test
+        command: "./test"
+        input: '8675309'
+        expected-output: 8675309 is a prime number.
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: CH08PE22 Test 2
+      id: ch08pe22-test-2
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH08PE22 Test 2
+        setup-command: g++ CH08PE22.cpp -o test
+        command: "./test"
+        input: '32400'
+        expected-output: |-
+          32400 is not a prime number.
+          32400 = 2 * 2 * 2 * 2 * 3 * 3 * 3 * 3 * 5 * 5
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: CH08PE22 Test 3
+      id: ch08pe22-test-3
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: CH08PE22 Test 3
+        setup-command: g++ CH08PE22.cpp -o test
+        command: "./test"
+        input: '510510'
+        expected-output: |-
+          510510 is not a prime number.
+          510510 = 2 * 3 * 5 * 7 * 11 * 13 * 17
+        comparison-method: contains
+        timeout: 10
+        max-score: 2
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CH08PE22-TEST-1_RESULTS: "${{steps.ch08pe22-test-1.outputs.result}}"
+        CH08PE22-TEST-2_RESULTS: "${{steps.ch08pe22-test-2.outputs.result}}"
+        CH08PE22-TEST-3_RESULTS: "${{steps.ch08pe22-test-3.outputs.result}}"
+      with:
+        runners: ch08pe22-test-1,ch08pe22-test-2,ch08pe22-test-3
